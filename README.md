@@ -24,6 +24,13 @@ Run the tests:
 python3 -m unittest discover -s tests -v
 ```
 
+## 🌍 Live public demo
+
+**https://vanshika-2007-b.github.io/AI_Powered_Fraud_Detection/** — GitHub Pages
+(static demo in `docs/`: the same dashboard, with transactions generated and
+scored by an in-browser simulation of this engine, since Pages cannot run
+Python. The Model Performance numbers shown are the real Python results.)
+
 ## 🌍 Deploy globally (free, ~2 minutes)
 
 The app is deployment-ready: it binds `0.0.0.0:$PORT`, has a `/health`
