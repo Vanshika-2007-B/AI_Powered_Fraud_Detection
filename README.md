@@ -26,10 +26,13 @@ python3 -m unittest discover -s tests -v
 
 ## 🌍 Live public demo
 
-**https://vanshika-2007-b.github.io/AI_Powered_Fraud_Detection/** — GitHub Pages
-(static demo in `docs/`: the same dashboard, with transactions generated and
-scored by an in-browser simulation of this engine, since Pages cannot run
-Python. The Model Performance numbers shown are the real Python results.)
+**https://cdn.jsdelivr.net/gh/Vanshika-2007-B/AI_Powered_Fraud_Detection@arena/393c49c3-ai-powered-fraud-detection/docs/index.html**
+(static demo in `docs/`, served globally from this repo via CDN: the same
+dashboard, with transactions generated and scored by an in-browser simulation
+of this engine, since static hosting cannot run Python. The Model Performance
+numbers shown are the real Python results. For the pretty `github.io` URL,
+enable Pages once: repo Settings → Pages → Deploy from branch →
+`arena/393c49c3-ai-powered-fraud-detection` + `/docs`.)
 
 ## 🌍 Deploy globally (free, ~2 minutes)
 
