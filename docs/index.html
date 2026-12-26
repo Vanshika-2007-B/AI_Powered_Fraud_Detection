@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudShield AI — Real-Time Fraud Anomaly Detection</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<style>.demo-banner{background:linear-gradient(90deg,rgba(56,189,248,.14),rgba(129,140,248,.14));border:1px solid #1d3a5f;color:#a5d8ff;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px;line-height:1.5}.demo-banner a{color:#7dd3fc}</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===================== Sidebar ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🛡️</div>
+      <div>
+        <div class="brand-name">FraudShield <span>AI</span></div>
+        <div class="brand-sub">Anomaly &amp; Detection System</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="overview" class="active">📊 Overview</button>
+      <button data-view="transactions">💳 Live Transactions</button>
+      <button data-view="alerts">🚨 Alerts <span class="badge" id="nav-alert-badge" hidden>0</span></button>
+      <button data-view="users">👤 Behavior Profiles</button>
+      <button data-view="model">🧠 Model Performance</button>
+      <button data-view="scorer">🎯 Live Risk Scorer</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="live-line"><span class="pulse" id="live-pulse"></span><span id="live-state">Stream live</span></div>
+      <div class="sim-clock" id="sim-clock">—</div>
+      <div class="sim-actions">
+        <button id="btn-pause" class="btn btn-ghost btn-sm">⏸ Pause stream</button>
+        <button id="btn-inject" class="btn btn-danger btn-sm">⚔️ Inject attack</button>
+      </div>
+      <p class="foot-note">Ensemble ML (Logistic Regression + Naive Bayes)<br>+ per-user anomaly scoring</p>
+    </div>
+  </aside>
+
+  <!-- ===================== Main ===================== -->
+  <main class="main">
+    <div class="demo-banner">🌐 <b>Live public demo (GitHub Pages)</b> — transactions are generated &amp; scored by an in-browser simulation of the FraudShield engine. The production Python ML backend (real ensemble, measured 90.7% precision / 0.54% FP) runs from this repo with <code>python3 app.py</code> or the free Render deploy — see README.</div>
+
+    <header class="topbar">
+      <div>
+        <h1 id="view-title">Fraud Overview</h1>
+        <p id="view-sub">Real-time monitoring of financial transactions</p>
+      </div>
+      <div class="topbar-right">
+        <div class="model-chip" id="model-chip" title="Model evaluation on held-out data">—</div>
+      </div>
+    </header>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="view active" id="view-overview">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">Transactions monitored</div><div class="kpi-value" id="kpi-total">—</div><div class="kpi-sub">scored by the AI engine</div></div>
+        <div class="kpi kpi-red"><div class="kpi-label">Fraud blocked</div><div class="kpi-value" id="kpi-fraud">—</div><div class="kpi-sub">risk score ≥ 70</div></div>
+        <div class="kpi kpi-amber"><div class="kpi-label">Suspicious · for review</div><div class="kpi-value" id="kpi-susp">—</div><div class="kpi-sub">risk score 40–69</div></div>
+        <div class="kpi"><div class="kpi-label">Amount protected</div><div class="kpi-value" id="kpi-amount">—</div><div class="kpi-sub">value of blocked fraud</div></div>
+        <div class="kpi kpi-red"><div class="kpi-label">Open alerts</div><div class="kpi-value" id="kpi-alerts">—</div><div class="kpi-sub">need analyst action</div></div>
+        <div class="kpi"><div class="kpi-label">Avg risk score</div><div class="kpi-value" id="kpi-avg">—</div><div class="kpi-sub">across all transactions</div></div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head"><h3>Fraud trends — last 24 hours</h3><span class="legend"><i class="dot legit"></i>Legitimate <i class="dot susp"></i>Suspicious <i class="dot fraud"></i>Fraudulent <i class="line"></i>Avg risk</span></div>
+          <canvas id="chart-trend" height="260"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Classification mix</h3></div>
+          <canvas id="chart-donut" height="190"></canvas>
+          <div class="donut-legend" id="donut-legend"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><h3>Detection by attack pattern</h3></div>
+          <div id="scenario-list" class="mini-list"><p class="muted">Loading…</p></div>
+          <p class="card-note">Successful blocks (score ≥ 70) on transactions with known ground truth.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Top risk signals</h3></div>
+          <div id="reasons-list" class="mini-list"><p class="muted">Loading…</p></div>
+          <p class="card-note">Most frequent behavioural reasons on flagged transactions.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Riskiest users (24h)</h3></div>
+          <div id="risky-users" class="mini-list"><p class="muted">Loading…</p></div>
+          <p class="card-note">Users with the highest single-transaction risk scores.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Live transaction feed</h3><span class="muted" id="feed-count"></span></div>
+        <div class="table-wrap">
+          <table class="txn-table" id="feed-table">
+            <thead><tr><th>Time</th><th>User</th><th>Merchant</th><th>Location</th><th>Amount</th><th>Risk</th><th>Verdict</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRANSACTIONS ============ -->
+    <section class="view" id="view-transactions">
+      <div class="card">
+        <div class="filters">
+          <div class="chips" id="filter-chips">
+            <button class="chip active" data-cls="">All</button>
+            <button class="chip" data-cls="Legitimate">Legitimate</button>
+            <button class="chip" data-cls="Suspicious">Suspicious</button>
+            <button class="chip" data-cls="Fraudulent">Fraudulent</button>
+          </div>
+          <input type="search" id="filter-q" placeholder="Search user, merchant, city, category…">
+          <label class="range-wrap">Min risk <input type="range" id="filter-risk" min="0" max="100" value="0"> <span id="filter-risk-val">0</span></label>
+          <button class="btn btn-ghost" id="btn-refresh-txns">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="txn-table" id="txn-table">
+            <thead><tr><th>Time</th><th>User</th><th>Merchant / Category</th><th>Location</th><th>Device</th><th>Amount</th><th>Risk</th><th>Verdict</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="card-note" id="txn-count"></p>
+      </div>
+    </section>
+
+    <!-- ============ ALERTS ============ -->
+    <section class="view" id="view-alerts">
+      <div class="card">
+        <div class="card-head"><h3>High-risk alerts</h3><span class="muted">Instant alerts fire at risk score ≥ 70</span></div>
+        <div id="alerts-list" class="alerts-list"><p class="muted">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- ============ USERS ============ -->
+    <section class="view" id="view-users">
+      <div class="card">
+        <div class="filters">
+          <input type="search" id="user-q" placeholder="Search users by name, id or home city…">
+          <span class="muted" id="user-count"></span>
+        </div>
+        <div id="users-grid" class="users-grid"><p class="muted">Loading behavior profiles…</p></div>
+      </div>
+    </section>
+
+    <!-- ============ MODEL ============ -->
+    <section class="view" id="view-model">
+      <div class="card">
+        <div class="card-head"><h3>AI engine vs rule-based baseline</h3><span class="muted">Held-out test period (future transactions the models never trained on)</span></div>
+        <div class="table-wrap"><table class="txn-table" id="metrics-table">
+          <thead><tr><th>Metric</th><th>AI ensemble (this system)</th><th>Rule-based system</th><th>Why it matters</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="grid-2" style="margin-top:18px">
+          <div>
+            <h4>Confusion matrix — AI engine</h4>
+            <div class="confusion" id="confusion"></div>
+          </div>
+          <div>
+            <h4>How the risk score is built</h4>
+            <p class="explain-text">Each transaction is first turned into <strong>21 features relative to the user's own history</strong> (amount vs their typical spend, new device/merchant/city, velocity, impossible travel, off-hours…).
+            A <strong>logistic regression + Gaussian Naive Bayes ensemble</strong> estimates P(fraud) from global patterns, while an <strong>unsupervised anomaly score</strong> measures deviation from that specific user's profile.</p>
+            <p class="explain-text">Final risk = 0.68 × P(fraud) + 0.32 × anomaly, shown 0–100. Because signals are combined probabilistically instead of OR-ed, a single benign novelty (new phone while travelling) lands in <em>Suspicious</em> for human review instead of being blocked — the key reason false positives drop ~20× vs fixed rules.</p>
+            <p class="explain-text">Only transactions the engine itself clears as <em>Legitimate</em> update a user's profile, so fraudsters cannot slowly train the system to accept their behaviour.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>Detection by attack pattern (test set)</h3></div><div id="model-scenarios"></div></div>
+        <div class="card"><div class="card-head"><h3>Training data</h3></div><div id="training-info"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ SCORER ============ -->
+    <section class="view" id="view-scorer">
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-head"><h3>Score a transaction</h3><span class="muted">Scored against the selected user's learned profile — nothing is saved</span></div>
+          <form id="score-form" class="score-form">
+            <label>User<select id="f-user"></select></label>
+            <label>Amount (₹)<input id="f-amount" type="number" min="1" step="0.01" value="1250"></label>
+            <label>Category<select id="f-category"></select></label>
+            <label>Merchant<input id="f-merchant" type="text" value="Amazon.in"></label>
+            <label>City<select id="f-city"></select></label>
+            <label>Device<select id="f-device"></select></label>
+            <label>Channel<select id="f-channel"><option>online</option><option>pos</option><option>atm</option></select></label>
+            <label>Date &amp; time<input id="f-ts" type="datetime-local"></label>
+          </form>
+          <div class="preset-row">
+            <span class="muted">Presets:</span>
+            <button class="btn btn-ghost btn-sm" data-preset="legit">😌 Normal purchase</button>
+            <button class="btn btn-ghost btn-sm" data-preset="takeover">🦹 Account takeover</button>
+            <button class="btn btn-ghost btn-sm" data-preset="travel">✈️ Impossible travel</button>
+            <button class="btn btn-ghost btn-sm" data-preset="big">💎 Oversized purchase</button>
+            <button class="btn btn-primary btn-sm" id="btn-preset-random">🎲 Random user</button>
+          </div>
+          <button class="btn btn-primary btn-wide" id="btn-score">Score transaction →</button>
+        </div>
+        <div class="card" id="score-result-card">
+          <div class="card-head"><h3>Risk verdict</h3></div>
+          <div id="score-result"><p class="muted">Fill in the form (or pick a preset) and press “Score transaction”. The engine returns the 0–100 risk score, the classification, the behavioural reasons, and the strongest model factors — exactly what an analyst sees for a live alert.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">FraudShield AI · Behavioural ML fraud detection · Scores, thresholds and profiles update live as the stream runs</footer>
+  </main>
+</div>
+
+<!-- Transaction detail drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" hidden>
+  <button class="drawer-close" id="drawer-close">✕</button>
+  <div id="drawer-content"></div>
+</aside>
+
+<!-- User detail modal -->
+<div class="modal-backdrop" id="user-modal-backdrop" hidden>
+  <div class="modal" id="user-modal">
+    <button class="drawer-close" id="user-modal-close">✕</button>
+    <div id="user-modal-content"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/mock.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
