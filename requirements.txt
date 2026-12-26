@@ -1,0 +1,4 @@
+# No third-party dependencies.
+# This project intentionally uses only the Python 3 standard library
+# (ML models are implemented from scratch in fraud/models.py), so
+# `python3 app.py` works on any machine with Python 3.9+ — nothing to install.
