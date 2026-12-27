@@ -68,7 +68,9 @@ class Handler(BaseHTTPRequestHandler):
             return v[0] if v else default
 
         try:
-            if path == "/api/summary":
+            if path == "/health":
+                _json(self, {"status": "ok", "service": "fraudshield-ai"})
+            elif path == "/api/summary":
                 _json(self, store.summary())
             elif path == "/api/transactions":
                 if q("since"):

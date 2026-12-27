@@ -1,0 +1,13 @@
+# Render Blueprint — deploy this repo free with an onrender.com URL:
+#   1. Go to https://render.com → New → Blueprint
+#   2. Connect this repository (branch: arena/393c49c3-ai-powered-fraud-detection)
+#   3. Apply → Render builds the Dockerfile and serves the app globally.
+# Free plan note: the service sleeps after ~15 min idle and wakes in ~30–60s
+# on the next visit. The app itself needs no paid services or env vars.
+services:
+  - type: web
+    name: fraudshield-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

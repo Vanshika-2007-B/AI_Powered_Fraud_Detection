@@ -24,6 +24,36 @@ Run the tests:
 python3 -m unittest discover -s tests -v
 ```
 
+## 🌍 Live public demo
+
+**https://cdn.jsdelivr.net/gh/Vanshika-2007-B/AI_Powered_Fraud_Detection@arena/393c49c3-ai-powered-fraud-detection/docs/index.html**
+(static demo in `docs/`, served globally from this repo via CDN: the same
+dashboard, with transactions generated and scored by an in-browser simulation
+of this engine, since static hosting cannot run Python. The Model Performance
+numbers shown are the real Python results. For the pretty `github.io` URL,
+enable Pages once: repo Settings → Pages → Deploy from branch →
+`arena/393c49c3-ai-powered-fraud-detection` + `/docs`.)
+
+## 🌍 Deploy globally (free, ~2 minutes)
+
+The app is deployment-ready: it binds `0.0.0.0:$PORT`, has a `/health`
+endpoint, needs **zero** pip packages or env vars, and ships with a
+`Dockerfile`, `render.yaml` blueprint, and `Procfile`.
+
+**Option A — Render (free `onrender.com` URL):**
+1. Create a free account at [render.com](https://render.com) and connect this GitHub repo.
+2. **New → Blueprint**, select this repo/branch, click **Apply**.
+3. Wait ~2 minutes for the build → you get `https://fraudshield-ai-xxxx.onrender.com` to share with anyone.
+   (Free plan sleeps after ~15 min idle and wakes in ~30–60 s on the next visit.)
+
+**Option B — any Docker host (Railway, Fly.io, a VPS):**
+```bash
+docker build -t fraudshield-ai .
+docker run -p 8000:8000 -e PORT=8000 fraudshield-ai
+```
+
+**Option C — Heroku-style PaaS:** the `Procfile` (`web: python3 app.py`) is all it needs.
+
 ## How it works
 
 ```
